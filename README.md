@@ -213,5 +213,3 @@ O botão “Gerar sequência de demonstração” oferece um atalho para gerar D
 - A rotação é local e voltada a uma única instância do servidor.
 - O painel consulta por polling, não por WebSocket.
 - Evoluções possíveis: testes end-to-end, autenticação do painel, compactação de arquivos, workers para leitura incremental, Loki/Grafana, Elastic Stack ou OpenTelemetry. Nenhuma dessas ferramentas é necessária para a demonstração atual.
-#   p r o j e t o - l o g s  
- 
