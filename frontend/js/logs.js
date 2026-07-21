@@ -44,16 +44,9 @@ async function refreshAll() {
   if (state.loading) return;
   const icon = document.querySelector('#refresh-data svg');
   icon?.classList.add('spin');
-  await Promise.allSettled([checkHealth(), loadStats(), loadLogs()]);
+  await Promise.allSettled([loadStats(), loadLogs()]);
   icon?.classList.remove('spin');
   document.querySelector('#last-update').textContent = new Date().toLocaleTimeString('pt-BR');
-}
-
-async function checkHealth() {
-  const status = document.querySelector('#server-status');
-  try {
-    await api.health(); status.className = 'server-status online'; status.innerHTML = '<span class="status-dot"></span><span>Servidor operacional</span>';
-  } catch { status.className = 'server-status offline'; status.innerHTML = '<span class="status-dot"></span><span>Servidor indisponível</span>'; }
 }
 
 async function loadStats() {

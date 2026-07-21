@@ -5,7 +5,6 @@ const elements = {};
 
 document.addEventListener('DOMContentLoaded', () => {
   Object.assign(elements, {
-    serverStatus: document.querySelector('#server-status'),
     requestId: document.querySelector('#latest-request-id'),
     loginForm: document.querySelector('#login-form'),
     invalidLogin: document.querySelector('#invalid-login'),
@@ -15,7 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
     demoSequence: document.querySelector('#demo-sequence')
   });
   bindEvents();
-  checkHealth();
   loadOrders();
   initializeIcons();
 });
@@ -36,17 +34,6 @@ function bindEvents() {
   });
   document.querySelectorAll('[data-action]').forEach((button) => button.addEventListener('click', () => runLabAction(button)));
   elements.demoSequence.addEventListener('click', () => runSimulation('demo-sequence', elements.demoSequence, 'Sequência completa gerada. Abra o painel e rastreie o requestId.'));
-}
-
-async function checkHealth() {
-  try {
-    await api.health();
-    elements.serverStatus.className = 'server-status online';
-    elements.serverStatus.innerHTML = '<span class="status-dot"></span><span>Servidor operacional</span>';
-  } catch {
-    elements.serverStatus.className = 'server-status offline';
-    elements.serverStatus.innerHTML = '<span class="status-dot"></span><span>Servidor indisponível</span>';
-  }
 }
 
 async function performLogin(invalid, button) {

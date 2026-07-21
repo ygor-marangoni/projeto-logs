@@ -17,14 +17,15 @@
 <body>
   <div class="ambient ambient-one"></div>
   <div class="ambient ambient-two"></div>
-  <header class="topbar container">
-    <a class="brand" href="index.html" aria-label="Página inicial LogLab Web">
-      <span><strong>LogLab</strong> <em>Web</em></span>
-    </a>
-    <nav class="topbar-actions" aria-label="Navegação principal">
-      <span class="server-status" id="server-status"><span class="status-dot"></span><span>Verificando servidor</span></span>
-      <a class="button button-primary button-small" href="logs.html"><i data-lucide="chart-no-axes-combined"></i> Abrir painel de logs</a>
-    </nav>
+  <header class="topbar-shell">
+    <div class="topbar container">
+      <a class="brand" href="index.html" aria-label="Página inicial LogLab Web">
+        <span><strong>LogLab</strong> <em>Web</em></span>
+      </a>
+      <nav class="topbar-actions" aria-label="Navegação principal">
+        <a class="button button-primary button-small" href="logs.html"><i data-lucide="chart-no-axes-combined"></i> Abrir painel de logs</a>
+      </nav>
+    </div>
   </header>
 
   <main class="container main-layout">
@@ -37,10 +38,10 @@
       <div class="hero-signal" aria-hidden="true">
         <div class="signal-header"><span>Fluxo da requisição</span><span class="live-label">LIVE</span></div>
         <div class="trace-preview">
-          <span class="trace-node trace-info"><i data-lucide="log-in"></i></span><span class="trace-line"></span>
-          <span class="trace-node trace-debug"><i data-lucide="braces"></i></span><span class="trace-line"></span>
-          <span class="trace-node trace-warn"><i data-lucide="triangle-alert"></i></span><span class="trace-line"></span>
-          <span class="trace-node trace-error"><i data-lucide="circle-x"></i></span>
+        <span class="trace-node trace-info" data-label="Entrada"><i data-lucide="log-in"></i></span><span class="trace-line"></span>
+        <span class="trace-node trace-debug" data-label="Processamento"><i data-lucide="braces"></i></span><span class="trace-line"></span>
+        <span class="trace-node trace-warn" data-label="Alerta"><i data-lucide="triangle-alert"></i></span><span class="trace-line"></span>
+        <span class="trace-node trace-error" data-label="Falha"><i data-lucide="circle-x"></i></span>
         </div>
         <code id="latest-request-id">requestId: aguardando evento...</code>
       </div>

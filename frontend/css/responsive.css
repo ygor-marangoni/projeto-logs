@@ -1,24 +1,28 @@
 @media (max-width: 900px) {
-  .hero { grid-template-columns: 1fr; gap: 28px; padding-bottom: 28px; }
+  .main-layout { row-gap: 24px; }
+  .hero { grid-template-columns: 1fr; gap: 28px; }
   .hero-signal { max-width: 520px; }
   .content-grid { grid-template-columns: 1fr; gap: 22px; }
   .event-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
-  .metrics-strip { grid-template-columns: repeat(5, minmax(115px, 1fr)); overflow-x: auto; }
-  .metrics-strip > div { min-width: 115px; }
+  .metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; overflow: visible; }
+  .metrics-strip > div { min-width: 0; }
+  .metrics-strip > div:last-child { grid-column: 1 / -1; grid-template-columns: 38px max-content; justify-content: center; }
   .order-row { grid-template-columns: 1fr 1fr .5fr .7fr; }
   .order-row .order-status { display: none; }
 }
 @media (max-width: 640px) {
   .container { width: 100%; padding-inline: 24px; }
   .topbar { height: auto; min-height: 70px; gap: 12px; padding-block: 12px; }
-  .server-status { display: none; }
-  .topbar-actions .button { width: 44px; min-width: 44px; height: 44px; padding: 0; gap: 0; font-size: 0; }
+  .topbar-actions .button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; gap: 0; font-size: 0; }
   .topbar-actions .button svg { display: block; margin: 0; }
-  .main-layout { padding-top: 32px; }
+  .main-layout { row-gap: 22px; padding-top: 32px; padding-bottom: 32px; }
   .hero { min-height: 0; }
+  .hero-signal { padding: 18px; }
+  .trace-node { width: 40px; height: 40px; }
+  .trace-node::after { font-size: 9px; }
+  .trace-line { margin-inline: 4px; }
   .hero h1 { font-size: 40px; }
   .hero p { font-size: 16px; }
-  .metrics-strip { margin-top: 14px; }
   .login-panel, .order-panel, .laboratory-panel, .orders-list-panel { padding: 19px; }
   .content-grid, .button-row, .order-form, .event-grid, .form-stack, .orders-list { gap: 14px; }
   .button-row, .order-form, .event-grid { grid-template-columns: 1fr; }
