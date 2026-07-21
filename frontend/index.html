@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Laboratório didático de logs estruturados para aplicações web.">
+  <title>LogLab Web — Laboratório de observabilidade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <header class="topbar container">
+    <a class="brand" href="index.html" aria-label="Página inicial LogLab Web">
+      <span><strong>LogLab</strong> <em>Web</em></span>
+    </a>
+    <nav class="topbar-actions" aria-label="Navegação principal">
+      <span class="server-status" id="server-status"><span class="status-dot"></span><span>Verificando servidor</span></span>
+      <a class="button button-primary button-small" href="logs.html"><i data-lucide="chart-no-axes-combined"></i> Abrir painel de logs</a>
+    </nav>
+  </header>
+
+  <main class="container main-layout">
+    <section class="hero">
+      <div>
+        <span class="eyebrow"><i data-lucide="radio-tower"></i> Observabilidade na prática</span>
+        <h1>Veja cada evento. <span>Entenda cada requisição.</span></h1>
+        <p>Um ambiente didático para gerar, consultar e correlacionar logs estruturados em uma aplicação real de pedidos.</p>
+      </div>
+      <div class="hero-signal" aria-hidden="true">
+        <div class="signal-header"><span>Fluxo da requisição</span><span class="live-label">LIVE</span></div>
+        <div class="trace-preview">
+          <span class="trace-node trace-info"><i data-lucide="log-in"></i></span><span class="trace-line"></span>
+          <span class="trace-node trace-debug"><i data-lucide="braces"></i></span><span class="trace-line"></span>
+          <span class="trace-node trace-warn"><i data-lucide="triangle-alert"></i></span><span class="trace-line"></span>
+          <span class="trace-node trace-error"><i data-lucide="circle-x"></i></span>
+        </div>
+        <code id="latest-request-id">requestId: aguardando evento...</code>
+      </div>
+    </section>
+
+    <section class="metrics-strip" aria-label="Visão geral dos níveis">
+      <div><span class="level-dot debug"></span><strong>DEBUG</strong><small>Detalhes internos</small></div>
+      <div><span class="level-dot info"></span><strong>INFO</strong><small>Operação normal</small></div>
+      <div><span class="level-dot warn"></span><strong>WARN</strong><small>Atenção controlada</small></div>
+      <div><span class="level-dot error"></span><strong>ERROR</strong><small>Falha capturada</small></div>
+      <div><span class="level-dot fatal"></span><strong>FATAL</strong><small>Evento crítico</small></div>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel login-panel">
+        <div class="panel-heading">
+          <div><span class="section-kicker">01 / AUTENTICAÇÃO</span><h2>Área de login</h2></div>
+          <span class="icon-box"><i data-lucide="shield-check"></i></span>
+        </div>
+        <p class="panel-description">Teste um fluxo de autenticação sem registrar informações sensíveis.</p>
+        <form id="login-form" class="form-stack">
+          <label>E-mail<input type="email" id="login-email" value="admin@loglab.com" required autocomplete="username"></label>
+          <label>Senha
+            <span class="password-field"><input type="password" id="login-password" value="123456" required autocomplete="current-password"><button type="button" id="toggle-password" aria-label="Exibir senha"><i data-lucide="eye"></i></button></span>
+          </label>
+          <div class="button-row">
+            <button class="button button-primary" type="submit"><i data-lucide="log-in"></i> Entrar corretamente</button>
+            <button class="button button-secondary" type="button" id="invalid-login"><i data-lucide="shield-alert"></i> Login inválido</button>
+          </div>
+        </form>
+        <div class="demo-credential"><i data-lucide="key-round"></i><span><strong>Usuário demonstrativo</strong> admin@loglab.com · senha 123456</span></div>
+      </section>
+
+      <section class="panel order-panel">
+        <div class="panel-heading">
+          <div><span class="section-kicker">02 / PEDIDOS</span><h2>Novo pedido</h2></div>
+          <span class="icon-box orange"><i data-lucide="package-plus"></i></span>
+        </div>
+        <p class="panel-description">Crie um registro e acompanhe validação, cálculo e persistência em memória.</p>
+        <form id="order-form" class="order-form">
+          <label class="span-two">Cliente<input id="order-customer" value="Maria Silva" required></label>
+          <label>Produto<input id="order-product" value="Monitor" required></label>
+          <label>Quantidade<input id="order-quantity" type="number" min="1" value="1" required></label>
+          <label>Valor unitário<input id="order-value" type="number" min="0.01" step="0.01" value="1299.90" required></label>
+          <button class="button button-primary span-two" type="submit"><i data-lucide="plus"></i> Criar pedido e gerar logs</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="panel laboratory-panel">
+      <div class="panel-heading laboratory-heading">
+        <div><span class="section-kicker">03 / SIMULAÇÕES</span><h2>Laboratório de eventos</h2><p class="panel-description">Produza cenários controlados para comparar níveis e investigar falhas.</p></div>
+        <button class="button button-accent" id="demo-sequence"><i data-lucide="play"></i> Gerar sequência de demonstração</button>
+      </div>
+      <div class="event-grid">
+        <button class="event-button" data-action="invalid"><span class="event-icon warn"><i data-lucide="user-x"></i></span><span><strong>Login inválido</strong><small>Gera um evento WARN</small></span><i data-lucide="chevron-right"></i></button>
+        <button class="event-button" data-action="order"><span class="event-icon info"><i data-lucide="package-check"></i></span><span><strong>Pedido de exemplo</strong><small>Gera DEBUG + INFO</small></span><i data-lucide="chevron-right"></i></button>
+        <button class="event-button" data-action="slow"><span class="event-icon warn"><i data-lucide="timer"></i></span><span><strong>Requisição lenta</strong><small>Aguarda entre 2 e 4s</small></span><i data-lucide="chevron-right"></i></button>
+        <button class="event-button" data-action="error"><span class="event-icon error"><i data-lucide="bug"></i></span><span><strong>Erro interno</strong><small>Exceção controlada</small></span><i data-lucide="chevron-right"></i></button>
+        <button class="event-button" data-action="external"><span class="event-icon error"><i data-lucide="unplug"></i></span><span><strong>Falha externa</strong><small>Serviço indisponível</small></span><i data-lucide="chevron-right"></i></button>
+        <button class="event-button" data-action="fatal"><span class="event-icon fatal"><i data-lucide="siren"></i></span><span><strong>Evento fatal</strong><small>Simulação segura</small></span><i data-lucide="chevron-right"></i></button>
+      </div>
+    </section>
+
+    <section class="panel orders-list-panel">
+      <div class="panel-heading">
+        <div><span class="section-kicker">DADOS EM MEMÓRIA</span><h2>Pedidos recentes</h2></div>
+        <button class="button button-ghost button-small" id="refresh-orders"><i data-lucide="refresh-cw"></i> Atualizar</button>
+      </div>
+      <div id="orders-list" class="orders-list"><div class="empty-inline"><i data-lucide="inbox"></i><span>Nenhum pedido criado nesta execução.</span></div></div>
+    </section>
+  </main>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+</body>
+</html>

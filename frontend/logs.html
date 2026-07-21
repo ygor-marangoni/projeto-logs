@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Painel local de gerenciamento e investigação de logs.">
+  <title>Painel de Logs — LogLab Web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/logs.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script type="module" src="js/logs.js"></script>
+</head>
+<body class="logs-page">
+  <header class="logs-topbar">
+    <div class="container logs-nav">
+      <div class="logs-title-group">
+        <a class="brand" href="index.html"><span><strong>LogLab</strong> <em>Web</em></span></a>
+        <span class="nav-divider"></span><span class="page-label">Painel de observabilidade</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="server-status" id="server-status"><span class="status-dot"></span><span>Verificando</span></span>
+        <label class="auto-refresh"><input type="checkbox" id="auto-refresh"><span></span>Atualizar a cada 5s</label>
+        <button class="button button-secondary button-small" id="refresh-data"><i data-lucide="refresh-cw"></i> Atualizar</button>
+        <a class="button button-ghost button-small" href="index.html"><i data-lucide="arrow-left"></i> Aplicação</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container logs-main">
+    <section class="logs-hero">
+      <div><span class="eyebrow"><i data-lucide="scan-search"></i> Dados reais dos arquivos JSONL</span><h1>Central de logs</h1><p>Filtre eventos, investigue falhas e reconstrua o caminho completo de cada requisição.</p></div>
+      <div class="last-update"><span>ÚLTIMA ATUALIZAÇÃO</span><strong id="last-update">—</strong></div>
+    </section>
+
+    <section class="summary-grid" aria-label="Resumo dos logs">
+      <article class="summary-card"><span class="summary-icon total"><i data-lucide="database"></i></span><div><small>Total de logs</small><strong id="stat-total">—</strong></div><span class="summary-trend">ARQUIVOS JSONL</span></article>
+      <article class="summary-card"><span class="summary-icon info"><i data-lucide="info"></i></span><div><small>Informações</small><strong id="stat-info">—</strong></div><span class="summary-trend">INFO</span></article>
+      <article class="summary-card"><span class="summary-icon warn"><i data-lucide="triangle-alert"></i></span><div><small>Avisos</small><strong id="stat-warn">—</strong></div><span class="summary-trend">WARN</span></article>
+      <article class="summary-card"><span class="summary-icon error"><i data-lucide="circle-x"></i></span><div><small>Erros</small><strong id="stat-error">—</strong></div><span class="summary-trend">ERROR</span></article>
+      <article class="summary-card"><span class="summary-icon fatal"><i data-lucide="siren"></i></span><div><small>Fatais</small><strong id="stat-fatal">—</strong></div><span class="summary-trend">FATAL</span></article>
+      <article class="summary-card"><span class="summary-icon time"><i data-lucide="gauge"></i></span><div><small>Tempo médio</small><strong id="stat-time">—</strong></div><span class="summary-trend">RESPOSTA</span></article>
+    </section>
+
+    <section class="charts-grid" aria-label="Visualizações dos logs">
+      <article class="chart-panel chart-timeline"><div class="chart-heading"><div><small>ÚLTIMAS HORAS</small><h2>Evolução dos eventos</h2></div><i data-lucide="chart-spline"></i></div><div class="chart-wrap"><canvas id="timeline-chart" role="img" aria-label="Evolução dos eventos por hora"></canvas></div></article>
+      <article class="chart-panel chart-level"><div class="chart-heading"><div><small>DISTRIBUIÇÃO</small><h2>Logs por nível</h2></div><i data-lucide="bar-chart-3"></i></div><div class="chart-wrap"><canvas id="level-chart" role="img" aria-label="Distribuição dos logs por nível"></canvas></div></article>
+      <article class="chart-panel chart-routes"><div class="chart-heading"><div><small>VOLUME</small><h2>Principais rotas</h2></div><i data-lucide="route"></i></div><div class="chart-wrap"><canvas id="routes-chart" role="img" aria-label="Rotas com maior volume de eventos"></canvas></div></article>
+      <article class="chart-panel chart-status"><div class="chart-heading"><div><small>RESPOSTAS HTTP</small><h2>Status</h2></div><i data-lucide="circle-gauge"></i></div><div class="chart-wrap"><canvas id="status-chart" role="img" aria-label="Distribuição dos códigos de status HTTP"></canvas></div></article>
+    </section>
+
+    <section class="filter-panel">
+      <div class="filter-heading"><div><span class="section-kicker">CONSULTA ESTRUTURADA</span><h2>Filtros</h2></div><button class="button button-ghost button-small" id="clear-filters"><i data-lucide="filter-x"></i> Limpar filtros</button></div>
+      <form id="filters-form" class="filters-grid">
+        <label>Nível<select name="level"><option value="">Todos os níveis</option><option value="debug">DEBUG</option><option value="info">INFO</option><option value="warn">WARN</option><option value="error">ERROR</option><option value="fatal">FATAL</option></select></label>
+        <label>Evento<input name="event" placeholder="Ex.: LOGIN_FAILED"></label>
+        <label>Método<select name="method"><option value="">Todos</option><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select></label>
+        <label>Status HTTP<input name="statusCode" inputmode="numeric" placeholder="Ex.: 500"></label>
+        <label>Rota<input name="route" placeholder="/api/orders"></label>
+        <label>Usuário<input name="userId" placeholder="user-001"></label>
+        <label>Data inicial<input name="from" type="datetime-local"></label>
+        <label>Data final<input name="to" type="datetime-local"></label>
+        <label class="request-filter">Request ID<input name="requestId" placeholder="Cole um UUID para correlacionar"></label>
+        <label class="search-filter">Pesquisa livre<span class="input-with-icon"><i data-lucide="search"></i><input name="search" placeholder="Mensagem, evento, rota ou usuário"></span></label>
+      </form>
+    </section>
+
+    <section class="table-panel">
+      <div class="table-heading"><div><h2>Eventos registrados</h2><span id="results-count">Carregando registros...</span></div><div class="table-tools"><label>Ordenação<select id="sort-order"><option value="desc">Mais recentes</option><option value="asc">Mais antigos</option></select></label><label>Por página<select id="page-limit"><option>10</option><option selected>20</option><option>50</option></select></label></div></div>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Data e hora</th><th>Nível</th><th>Evento / mensagem</th><th>Método e rota</th><th>Status</th><th>Tempo</th><th>Request ID</th><th><span class="sr-only">Detalhes</span></th></tr></thead>
+          <tbody id="logs-body"></tbody>
+        </table>
+        <div class="table-state" id="table-state"></div>
+      </div>
+      <div class="pagination"><span id="pagination-info">Página 1 de 1</span><div><button class="page-button" id="previous-page" aria-label="Página anterior"><i data-lucide="chevron-left"></i></button><span id="page-numbers"></span><button class="page-button" id="next-page" aria-label="Próxima página"><i data-lucide="chevron-right"></i></button></div></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="details-modal" hidden>
+    <section class="details-drawer" role="dialog" aria-modal="true" aria-labelledby="details-title">
+      <header><div><span class="section-kicker">INSPEÇÃO DO EVENTO</span><h2 id="details-title">Detalhes do log</h2></div><button class="icon-button" data-close-modal aria-label="Fechar"><i data-lucide="x"></i></button></header>
+      <div class="details-actions"><button class="button button-secondary button-small" id="copy-request"><i data-lucide="copy"></i> Copiar requestId</button><button class="button button-secondary button-small" id="copy-json"><i data-lucide="braces"></i> Copiar JSON</button><button class="button button-primary button-small" id="show-trace"><i data-lucide="git-commit-horizontal"></i> Ver linha do tempo</button></div>
+      <div id="details-content"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="trace-modal" hidden>
+    <section class="trace-drawer" role="dialog" aria-modal="true" aria-labelledby="trace-title">
+      <header><div><span class="section-kicker">CORRELAÇÃO POR REQUEST ID</span><h2 id="trace-title">Linha do tempo da requisição</h2><code id="trace-request-id"></code></div><button class="icon-button" data-close-trace aria-label="Fechar"><i data-lucide="x"></i></button></header>
+      <div class="trace-summary" id="trace-summary"></div>
+      <div class="trace-timeline" id="trace-timeline"></div>
+    </section>
+  </div>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+</body>
+</html>
