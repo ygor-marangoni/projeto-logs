@@ -13,13 +13,20 @@ export function logsByRequestId(requestId) {
     .sort((a, b) => new Date(a.timestamp || a.time) - new Date(b.timestamp || b.time));
 }
 
-export function logStats() {
-  const logs = readLogs();
+export function logStats({ importantOnly = false } = {}) {
+  const logs = filterLogs(readLogs(), { importantOnly });
   const byLevel = { debug: 0, info: 0, warn: 0, error: 0, fatal: 0 };
   const routeCounts = new Map();
   const statusCounts = new Map();
-  const hourlyCounts = new Map();
+  const minuteCounts = new Map();
   const responseTimes = [];
+
+  const currentMinute = new Date();
+  currentMinute.setSeconds(0, 0);
+  for (let offset = 9; offset >= 0; offset -= 1) {
+    const minute = new Date(currentMinute.getTime() - offset * 60_000);
+    minuteCounts.set(minute.toISOString(), 0);
+  }
 
   for (const entry of logs) {
     const level = String(entry.level || '').toLowerCase();
@@ -29,9 +36,9 @@ export function logStats() {
     if (Number.isFinite(Number(entry.responseTime))) responseTimes.push(Number(entry.responseTime));
     const date = new Date(entry.timestamp || entry.time);
     if (!Number.isNaN(date.getTime())) {
-      date.setMinutes(0, 0, 0);
+      date.setSeconds(0, 0);
       const key = date.toISOString();
-      hourlyCounts.set(key, (hourlyCounts.get(key) || 0) + 1);
+      if (minuteCounts.has(key)) minuteCounts.set(key, minuteCounts.get(key) + 1);
     }
   }
 
@@ -50,7 +57,7 @@ export function logStats() {
     slowRequests: logs.filter((entry) => entry.event === 'SLOW_REQUEST_DETECTED').length,
     topRoutes: rank(routeCounts, 'route'),
     statusCodes: rank(statusCounts, 'statusCode'),
-    eventsByHour: [...hourlyCounts.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-12).map(([hour, count]) => ({ hour, count })),
+    eventsByMinute: [...minuteCounts.entries()].map(([minute, count]) => ({ minute, count })),
     recentEvents: [...logs].sort((a, b) => new Date(b.timestamp || b.time) - new Date(a.timestamp || a.time)).slice(0, 8)
   };
 }

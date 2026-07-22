@@ -2,6 +2,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { env } from '../config/env.js';
 
+const TECHNICAL_EVENTS = new Set([
+  'HTTP_REQUEST_STARTED',
+  'HTTP_REQUEST_COMPLETED',
+  'LOGS_VIEWED',
+  'LOGS_FILTERED',
+  'LOG_STATS_CALCULATED',
+  'ORDERS_LISTED',
+  'DEMO_SEQUENCE_STARTED',
+  'DEMO_SEQUENCE_COMPLETED'
+]);
+
+function isImportantLog(entry) {
+  return String(entry.level || '').toLowerCase() !== 'debug'
+    && !TECHNICAL_EVENTS.has(entry.event);
+}
+
 function applicationLogFiles() {
   const archiveDirectory = path.join(env.logDirectory, 'archived');
   const archived = fs.existsSync(archiveDirectory)
@@ -38,6 +54,7 @@ export function filterLogs(logs, filters = {}) {
   const search = String(filters.search || '').trim().toLowerCase();
 
   return logs.filter((entry) => {
+    if (String(filters.importantOnly).toLowerCase() === 'true' && !isImportantLog(entry)) return false;
     if (levels && !levels.includes(String(entry.level).toLowerCase())) return false;
     for (const field of exactFields) {
       if (filters[field] && String(entry[field] || '').toLowerCase() !== String(filters[field]).toLowerCase()) return false;

@@ -2,7 +2,7 @@ import { api } from './api.js';
 import { renderCharts } from './charts.js';
 import { copyText, debounce, escapeHtml, formatDate, initializeIcons, statusClass } from './utils.js';
 
-const state = { page: 1, limit: 20, totalPages: 1, selected: null, autoTimer: null, loading: false };
+const state = { page: 1, limit: 20, totalPages: 1, selected: null, autoTimer: null, loading: false, presentationRequestId: null };
 const elements = {};
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
     detailsContent: document.querySelector('#details-content'), toastRegion: document.querySelector('#toast-region')
   });
   bindEvents();
+  setupPresentationMode();
   initializeIcons();
   refreshAll();
 });
@@ -23,7 +24,12 @@ function bindEvents() {
   const refilter = debounce(() => { state.page = 1; loadLogs(); }, 350);
   elements.filters.addEventListener('input', refilter);
   elements.filters.addEventListener('submit', (event) => event.preventDefault());
-  document.querySelector('#clear-filters').addEventListener('click', () => { elements.filters.reset(); state.page = 1; loadLogs(); });
+  document.querySelector('#clear-filters').addEventListener('click', () => {
+    elements.filters.reset();
+    state.page = 1;
+    exitPresentationMode();
+    loadLogs();
+  });
   document.querySelector('#refresh-data').addEventListener('click', refreshAll);
   document.querySelector('#page-limit').addEventListener('change', (event) => { state.limit = Number(event.target.value); state.page = 1; loadLogs(); });
   document.querySelector('#sort-order').addEventListener('change', () => { state.page = 1; loadLogs(); });
@@ -37,7 +43,66 @@ function bindEvents() {
   document.querySelector('#copy-request').addEventListener('click', () => copySelected('request'));
   document.querySelector('#copy-json').addEventListener('click', () => copySelected('json'));
   document.querySelector('#show-trace').addEventListener('click', () => state.selected?.requestId && openTrace(state.selected.requestId));
+  document.querySelector('#open-presentation-trace').addEventListener('click', () => state.presentationRequestId && openTrace(state.presentationRequestId));
+  document.querySelector('#exit-presentation').addEventListener('click', () => {
+    elements.filters.reset();
+    state.page = 1;
+    exitPresentationMode();
+    refreshAll();
+  });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeDetails(); closeTrace(); } });
+}
+
+function setupPresentationMode() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('presentation') !== '1') return;
+  const requestId = params.get('requestId') || sessionStorage.getItem('loglab-presentation-request');
+  if (!requestId) return;
+  state.presentationRequestId = requestId;
+  elements.filters.elements.requestId.value = requestId;
+  document.querySelector('#presentation-request-id').textContent = requestId;
+  document.querySelector('#investigation-guide').hidden = false;
+  document.querySelector('#case-summary').hidden = false;
+  document.body.classList.add('case-mode');
+  loadPresentationSummary(requestId);
+}
+
+function exitPresentationMode() {
+  if (!state.presentationRequestId) return;
+  state.presentationRequestId = null;
+  document.querySelector('#investigation-guide').hidden = true;
+  document.querySelector('#case-summary').hidden = true;
+  document.body.classList.remove('case-mode');
+  window.history.replaceState({}, '', 'logs.html');
+}
+
+async function loadPresentationSummary(requestId) {
+  try {
+    const { data } = await api.trace(requestId);
+    const firstTimestamp = data[0]?.timestamp || data[0]?.time;
+    const lastTimestamp = data.at(-1)?.timestamp || data.at(-1)?.time;
+    const completed = data.find((entry) => entry.event === 'HTTP_REQUEST_COMPLETED');
+    const timestampDuration = data.length > 1 ? Math.max(0, new Date(lastTimestamp) - new Date(firstTimestamp)) : 0;
+    const duration = Number.isFinite(Number(completed?.responseTime)) ? Number(completed.responseTime) : timestampDuration;
+    const route = data.find((entry) => entry.route)?.route || '—';
+    const levelCounts = data.reduce((counts, entry) => {
+      const level = String(entry.level || 'debug').toLowerCase();
+      counts[level] = (counts[level] || 0) + 1;
+      return counts;
+    }, {});
+
+    document.querySelector('#case-events').textContent = data.length;
+    document.querySelector('#case-severity').textContent = highestLevel(data);
+    document.querySelector('#case-duration').textContent = `${duration.toFixed(2)} ms`;
+    document.querySelector('#case-status').textContent = completed?.statusCode || '—';
+    document.querySelector('#case-route').textContent = route;
+    document.querySelector('#case-levels').innerHTML = ['debug', 'info', 'warn', 'error', 'fatal']
+      .filter((level) => levelCounts[level])
+      .map((level) => `<span class="level-badge ${level}">${level.toUpperCase()} · ${levelCounts[level]}</span>`)
+      .join('');
+  } catch (error) {
+    toast('Resumo do caso indisponível', error.message, 'error');
+  }
 }
 
 async function refreshAll() {
@@ -67,6 +132,8 @@ function currentFilters() {
   for (const [key, value] of new FormData(elements.filters)) {
     if (value) params[key] = ['from', 'to'].includes(key) ? new Date(value).toISOString() : value;
   }
+  const importantOnly = !Object.keys(params).length;
+  if (importantOnly) params.importantOnly = 'true';
   params.page = state.page;
   params.limit = state.limit;
   params.sort = document.querySelector('#sort-order').value;
@@ -152,6 +219,7 @@ function openDetails(log) {
     <section class="detail-section"><h3>Mensagem</h3><div class="json-block">${escapeHtml(log.message || '—')}</div></section>
     ${log.context ? `<section class="detail-section"><h3>Contexto adicional</h3><pre class="json-block">${escapeHtml(JSON.stringify(log.context, null, 2))}</pre></section>` : ''}
     ${stack ? `<section class="detail-section"><h3>Stack trace</h3><pre class="stack-block">${escapeHtml(stack)}</pre></section>` : ''}
+    <section class="teaching-note"><span><i data-lucide="lightbulb"></i></span><div><small>O QUE ESTE REGISTRO ENSINA</small><strong>${escapeHtml(logTeaching(log))}</strong></div></section>
     <section class="detail-section"><h3>Objeto JSON completo</h3><pre class="json-block">${escapeHtml(JSON.stringify(log, null, 2))}</pre></section>`;
   document.querySelector('#show-trace').disabled = !log.requestId;
   document.querySelector('#copy-request').disabled = !log.requestId;
@@ -176,7 +244,11 @@ async function openTrace(requestId) {
     const { data } = await api.trace(requestId);
     const duration = data.length > 1 ? new Date(data.at(-1).timestamp || data.at(-1).time) - new Date(data[0].timestamp || data[0].time) : 0;
     document.querySelector('#trace-summary').innerHTML = `${detailItem('Eventos correlacionados', data.length)}${detailItem('Duração observada', `${Math.max(0, duration)} ms`)}${detailItem('Maior severidade', highestLevel(data))}`;
-    document.querySelector('#trace-timeline').innerHTML = data.length ? data.map((log) => `<article class="timeline-item ${escapeHtml(log.level || 'debug')}"><header><strong>${escapeHtml(log.event || 'UNSPECIFIED_EVENT')}</strong><time>${formatDate(log.timestamp || log.time)}</time></header><p>${escapeHtml(log.message || '—')}</p></article>`).join('') : '<div class="table-state visible"><i data-lucide="unlink"></i><span>Nenhum evento associado a este requestId.</span></div>';
+    const startedAt = data.length ? new Date(data[0].timestamp || data[0].time).getTime() : 0;
+    document.querySelector('#trace-timeline').innerHTML = data.length ? data.map((log, index) => {
+      const elapsed = Math.max(0, new Date(log.timestamp || log.time).getTime() - startedAt);
+      return `<article class="timeline-item ${escapeHtml(log.level || 'debug')}"><header><strong><span class="timeline-step">${index + 1}</span>${escapeHtml(log.event || 'UNSPECIFIED_EVENT')}</strong><time>+${elapsed} ms · ${formatDate(log.timestamp || log.time)}</time></header><p>${escapeHtml(log.message || '—')}</p></article>`;
+    }).join('') : '<div class="table-state visible"><i data-lucide="unlink"></i><span>Nenhum evento associado a este requestId.</span></div>';
     initializeIcons();
   } catch (error) { document.querySelector('#trace-timeline').innerHTML = `<div class="table-state visible"><i data-lucide="circle-x"></i><span>${escapeHtml(error.message)}</span></div>`; initializeIcons(); }
 }
@@ -184,6 +256,19 @@ async function openTrace(requestId) {
 function highestLevel(logs) {
   const order = ['debug', 'info', 'warn', 'error', 'fatal'];
   return logs.reduce((highest, log) => order.indexOf(log.level) > order.indexOf(highest) ? log.level : highest, 'debug').toUpperCase();
+}
+
+function logTeaching(log) {
+  const level = String(log.level || 'debug').toLowerCase();
+  const lessons = {
+    debug: 'DEBUG revela etapas internas úteis para diagnosticar o processamento sem alterar a resposta ao usuário.',
+    info: 'INFO confirma que uma etapa esperada do negócio aconteceu e deixa evidência operacional consultável.',
+    warn: 'WARN indica uma situação anormal ou arriscada que foi tratada e ainda não interrompeu o sistema.',
+    error: 'ERROR registra uma falha capturada com contexto suficiente para investigar sua causa e impacto.',
+    fatal: 'FATAL sinaliza a maior severidade: uma condição crítica que exige atenção imediata da operação.'
+  };
+  const correlation = log.requestId ? ' O requestId conecta este evento aos demais passos da mesma requisição.' : '';
+  return `${lessons[level] || lessons.debug}${correlation}`;
 }
 
 async function copySelected(type) {

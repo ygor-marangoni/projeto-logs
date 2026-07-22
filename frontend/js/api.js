@@ -24,6 +24,7 @@ export const api = {
   login: (credentials) => apiRequest('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }),
   createOrder: (order) => apiRequest('/orders', { method: 'POST', body: JSON.stringify(order) }),
   listOrders: () => apiRequest('/orders'),
+  clearOrders: () => apiRequest('/orders', { method: 'DELETE' }),
   simulate: (name) => apiRequest(`/simulations/${name}`, { method: 'POST' }),
   logs: (params = {}) => apiRequest(`/logs?${new URLSearchParams(params)}`),
   stats: () => apiRequest('/logs/stats'),

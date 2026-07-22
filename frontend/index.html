@@ -34,6 +34,10 @@
         <span class="eyebrow"><i data-lucide="radio-tower"></i> Observabilidade na prática</span>
         <h1>Veja cada evento. <span>Entenda cada requisição.</span></h1>
         <p>Um ambiente didático para gerar, consultar e correlacionar logs estruturados em uma aplicação real de pedidos.</p>
+        <div class="hero-demo-actions" id="presentation-lab">
+          <button class="button button-accent" id="start-presentation"><i data-lucide="play"></i> Iniciar demonstração guiada</button>
+          <a class="button button-primary" id="investigate-presentation" href="logs.html" hidden><i data-lucide="scan-search"></i> Investigar este requestId</a>
+        </div>
       </div>
       <div class="hero-signal" aria-hidden="true">
         <div class="signal-header"><span>Fluxo da requisição</span><span class="live-label">LIVE</span></div>
@@ -93,8 +97,7 @@
 
     <section class="panel laboratory-panel">
       <div class="panel-heading laboratory-heading">
-        <div><span class="section-kicker">03 / SIMULAÇÕES</span><h2>Laboratório de eventos</h2><p class="panel-description">Produza cenários controlados para comparar níveis e investigar falhas.</p></div>
-        <button class="button button-accent" id="demo-sequence"><i data-lucide="play"></i> Gerar sequência de demonstração</button>
+        <div><span class="section-kicker">03 / SIMULAÇÕES</span><h2>Laboratório de eventos</h2><p class="panel-description">Execute um cenário por vez para observar o log relevante gerado por cada ação.</p></div>
       </div>
       <div class="event-grid">
         <button class="event-button" data-action="invalid"><span class="event-icon warn"><i data-lucide="user-x"></i></span><span><strong>Login inválido</strong><small>Gera um evento WARN</small></span><i data-lucide="chevron-right"></i></button>
@@ -109,7 +112,10 @@
     <section class="panel orders-list-panel">
       <div class="panel-heading">
         <div><span class="section-kicker">DADOS EM MEMÓRIA</span><h2>Pedidos recentes</h2></div>
-        <button class="button button-ghost button-small" id="refresh-orders"><i data-lucide="refresh-cw"></i> Atualizar</button>
+        <div class="orders-actions">
+          <button class="button button-ghost button-small" id="clear-orders"><i data-lucide="trash-2"></i> Limpar pedidos</button>
+          <button class="button button-ghost button-small" id="refresh-orders"><i data-lucide="refresh-cw"></i> Atualizar</button>
+        </div>
       </div>
       <div id="orders-list" class="orders-list"><div class="empty-inline"><i data-lucide="inbox"></i><span>Nenhum pedido criado nesta execução.</span></div></div>
     </section>

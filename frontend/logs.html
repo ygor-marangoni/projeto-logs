@@ -36,8 +36,38 @@
       <div class="last-update"><span>ÚLTIMA ATUALIZAÇÃO</span><strong id="last-update">—</strong></div>
     </section>
 
+    <section class="investigation-guide" id="investigation-guide" hidden aria-labelledby="investigation-title">
+      <div class="guide-heading">
+        <span class="guide-icon"><i data-lucide="presentation"></i></span>
+        <div><span class="section-kicker">REQUISIÇÃO ISOLADA</span><h2 id="investigation-title">Siga o caso do início ao fim</h2><p>Todos os dados abaixo pertencem somente a esta requisição.</p><code id="presentation-request-id"></code></div>
+      </div>
+      <div class="guide-questions">
+        <div><b>1</b><span><small>O QUE ACONTECEU?</small><strong>Compare eventos e severidades</strong></span></div>
+        <div><b>2</b><span><small>ONDE ACONTECEU?</small><strong>Observe rota, status e contexto</strong></span></div>
+        <div><b>3</b><span><small>COMO INVESTIGAR?</small><strong>Correlacione pelo requestId</strong></span></div>
+      </div>
+      <div class="guide-actions">
+        <button class="button button-primary" id="open-presentation-trace"><i data-lucide="git-commit-horizontal"></i> Abrir linha do tempo</button>
+        <button class="button button-ghost" id="exit-presentation"><i data-lucide="layout-dashboard"></i> Ver visão geral</button>
+      </div>
+    </section>
+
+    <section class="case-summary" id="case-summary" hidden aria-labelledby="case-summary-title">
+      <div class="case-summary-heading">
+        <div><span class="section-kicker">VISÃO DO CASO</span><h2 id="case-summary-title">Resumo da requisição</h2></div>
+        <div class="case-levels" id="case-levels" aria-label="Distribuição dos níveis deste caso"></div>
+      </div>
+      <div class="case-summary-grid">
+        <article><small>Eventos correlacionados</small><strong id="case-events">—</strong><span>MESMO REQUEST ID</span></article>
+        <article><small>Maior severidade</small><strong id="case-severity">—</strong><span>EVENTO CRÍTICO SIMULADO</span></article>
+        <article><small>Duração observada</small><strong id="case-duration">—</strong><span>INÍCIO → FIM</span></article>
+        <article><small>Resultado HTTP</small><strong id="case-status">—</strong><span>RESPOSTA FINAL</span></article>
+        <article class="case-route"><small>Rota investigada</small><strong id="case-route">—</strong><span>ORIGEM DOS EVENTOS</span></article>
+      </div>
+    </section>
+
     <section class="summary-grid" aria-label="Resumo dos logs">
-      <article class="summary-card"><span class="summary-icon total"><i data-lucide="database"></i></span><div><small>Total de logs</small><strong id="stat-total">—</strong></div><span class="summary-trend">ARQUIVOS JSONL</span></article>
+      <article class="summary-card"><span class="summary-icon total"><i data-lucide="database"></i></span><div><small>Eventos relevantes</small><strong id="stat-total">—</strong></div><span class="summary-trend">RUÍDO TÉCNICO OCULTO</span></article>
       <article class="summary-card"><span class="summary-icon info"><i data-lucide="info"></i></span><div><small>Informações</small><strong id="stat-info">—</strong></div><span class="summary-trend">INFO</span></article>
       <article class="summary-card"><span class="summary-icon warn"><i data-lucide="triangle-alert"></i></span><div><small>Avisos</small><strong id="stat-warn">—</strong></div><span class="summary-trend">WARN</span></article>
       <article class="summary-card"><span class="summary-icon error"><i data-lucide="circle-x"></i></span><div><small>Erros</small><strong id="stat-error">—</strong></div><span class="summary-trend">ERROR</span></article>
@@ -46,7 +76,7 @@
     </section>
 
     <section class="charts-grid" aria-label="Visualizações dos logs">
-      <article class="chart-panel chart-timeline"><div class="chart-heading"><div><small>ÚLTIMAS HORAS</small><h2>Evolução dos eventos</h2></div><i data-lucide="chart-spline"></i></div><div class="chart-wrap"><canvas id="timeline-chart" role="img" aria-label="Evolução dos eventos por hora"></canvas></div></article>
+      <article class="chart-panel chart-timeline"><div class="chart-heading"><div><small>ÚLTIMOS 10 MINUTOS</small><h2>Atividade em tempo real</h2></div><i data-lucide="activity"></i></div><div class="chart-wrap"><canvas id="timeline-chart" role="img" aria-label="Eventos relevantes registrados por minuto"></canvas></div></article>
       <article class="chart-panel chart-level"><div class="chart-heading"><div><small>DISTRIBUIÇÃO</small><h2>Logs por nível</h2></div><i data-lucide="bar-chart-3"></i></div><div class="chart-wrap"><canvas id="level-chart" role="img" aria-label="Distribuição dos logs por nível"></canvas></div></article>
       <article class="chart-panel chart-routes"><div class="chart-heading"><div><small>VOLUME</small><h2>Principais rotas</h2></div><i data-lucide="route"></i></div><div class="chart-wrap"><canvas id="routes-chart" role="img" aria-label="Rotas com maior volume de eventos"></canvas></div></article>
       <article class="chart-panel chart-status"><div class="chart-heading"><div><small>RESPOSTAS HTTP</small><h2>Status</h2></div><i data-lucide="circle-gauge"></i></div><div class="chart-wrap"><canvas id="status-chart" role="img" aria-label="Distribuição dos códigos de status HTTP"></canvas></div></article>

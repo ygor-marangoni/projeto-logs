@@ -1,6 +1,7 @@
-import { createOrder, listOrders } from '../services/order-service.js';
+import { env } from '../config/env.js';
+import { clearOrders, createOrder, listOrders } from '../services/order-service.js';
 import { requestLogFields } from '../utils/log-context.js';
-import { sendSuccess } from '../utils/response.js';
+import { sendError, sendSuccess } from '../utils/response.js';
 
 export async function create(req, res) {
   const userId = req.get('x-user-id') || 'user-001';
@@ -34,4 +35,17 @@ export async function list(req, res) {
     context: { count: data.length }
   }), 'Lista de pedidos consultada com sucesso');
   return sendSuccess(res, data);
+}
+
+export async function clear(req, res) {
+  if (!env.demoMode) {
+    return sendError(res, 403, 'DEMO_MODE_DISABLED', 'A limpeza de pedidos está desativada fora do modo de demonstração.', req.requestId);
+  }
+  const removed = clearOrders();
+  req.log.info(requestLogFields(req, {
+    event: 'ORDERS_CLEARED',
+    statusCode: 200,
+    context: { removed }
+  }), 'Pedidos em memória removidos');
+  return sendSuccess(res, { cleared: true, removed });
 }

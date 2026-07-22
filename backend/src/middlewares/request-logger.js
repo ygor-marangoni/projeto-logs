@@ -1,7 +1,17 @@
 import { env } from '../config/env.js';
 import { requestLogFields } from '../utils/log-context.js';
 
+function shouldLogRequest(req) {
+  const route = req.path || req.originalUrl.split('?')[0];
+  return route.startsWith('/api/')
+    && route !== '/api/health'
+    && !route.startsWith('/api/logs');
+}
+
 export function requestLogger(req, res, next) {
+  // Consultas do próprio painel não podem alimentar as métricas que estão lendo.
+  if (!shouldLogRequest(req)) return next();
+
   req.log.debug(requestLogFields(req, {
     event: 'HTTP_REQUEST_STARTED',
     context: { query: req.query }

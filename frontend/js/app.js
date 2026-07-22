@@ -11,7 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
     orderForm: document.querySelector('#order-form'),
     ordersList: document.querySelector('#orders-list'),
     toastRegion: document.querySelector('#toast-region'),
-    demoSequence: document.querySelector('#demo-sequence')
+    startPresentation: document.querySelector('#start-presentation'),
+    investigatePresentation: document.querySelector('#investigate-presentation')
   });
   bindEvents();
   loadOrders();
@@ -26,6 +27,7 @@ function bindEvents() {
   elements.invalidLogin.addEventListener('click', () => performLogin(true, elements.invalidLogin));
   elements.orderForm.addEventListener('submit', createOrder);
   document.querySelector('#refresh-orders').addEventListener('click', loadOrders);
+  document.querySelector('#clear-orders').addEventListener('click', clearOrders);
   document.querySelector('#toggle-password').addEventListener('click', (event) => {
     const input = document.querySelector('#login-password');
     input.type = input.type === 'password' ? 'text' : 'password';
@@ -33,7 +35,26 @@ function bindEvents() {
     initializeIcons();
   });
   document.querySelectorAll('[data-action]').forEach((button) => button.addEventListener('click', () => runLabAction(button)));
-  elements.demoSequence.addEventListener('click', () => runSimulation('demo-sequence', elements.demoSequence, 'Sequência completa gerada. Abra o painel e rastreie o requestId.'));
+  elements.startPresentation.addEventListener('click', startPresentation);
+}
+
+async function startPresentation() {
+  setBusy(elements.startPresentation, true);
+  try {
+    const result = await api.simulate('demo-sequence');
+    const requestId = result.requestId;
+    setLatestRequest(requestId);
+    sessionStorage.setItem('loglab-presentation-request', requestId);
+    elements.investigatePresentation.href = `logs.html?presentation=1&requestId=${encodeURIComponent(requestId)}`;
+    elements.investigatePresentation.hidden = false;
+    elements.startPresentation.hidden = true;
+    toast('Caso pronto para investigar', 'Agora abra o painel e acompanhe todos os eventos pelo mesmo requestId.', 'success');
+    initializeIcons();
+  } catch (error) {
+    toast('Não foi possível preparar o caso', error.message, 'error');
+  } finally {
+    setBusy(elements.startPresentation, false);
+  }
 }
 
 async function performLogin(invalid, button) {
@@ -84,6 +105,21 @@ async function loadOrders(showFeedback = false) {
     if (showFeedback) toast('Pedidos atualizados', `${orders.length} registro(s) em memória.`, 'success');
     initializeIcons();
   } catch (error) { elements.ordersList.innerHTML = `<div class="empty-inline"><span>${escapeHtml(error.message)}</span></div>`; }
+}
+
+async function clearOrders() {
+  if (!window.confirm('Remover todos os pedidos desta execução?')) return;
+  const button = document.querySelector('#clear-orders');
+  setBusy(button, true);
+  try {
+    const result = await api.clearOrders();
+    await loadOrders(false);
+    toast('Pedidos removidos', `${result.data.removed} pedido(s) apagado(s) da memória.`, 'success');
+  } catch (error) {
+    toast('Não foi possível limpar os pedidos', error.message, 'error');
+  } finally {
+    setBusy(button, false);
+  }
 }
 
 async function runLabAction(button) {

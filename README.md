@@ -1,5 +1,7 @@
 # LogLab Web
 
+> Para ensaiar a apresentação, consulte o [Tour do LogLab Web](GUIA_APRESENTACAO.md).
+
 Aplicação web completa e local para o seminário universitário **“Uso e gerenciamento de Logs em aplicações web”**. O projeto simula autenticação e pedidos, registra cada etapa em logs JSON estruturados e oferece um painel de observabilidade para consulta, filtros, estatísticas e correlação por `requestId`.
 
 ## Objetivo
@@ -163,6 +165,8 @@ Exemplo:
 
 `search` procura em mensagem, evento, requestId, rota e usuário. Datas devem ser entendidas pelo JavaScript (`ISO 8601` é recomendado). A resposta inclui `page`, `limit`, `totalItems` e `totalPages`.
 
+Na visão geral, o frontend envia `importantOnly=true` para destacar eventos de negócio e falhas. Registros `DEBUG`, ciclos HTTP, consultas automáticas e marcadores internos continuam preservados nos arquivos JSONL, mas ficam ocultos para não poluir o dashboard. Ao aplicar qualquer filtro explícito ou investigar um `requestId`, os registros técnicos voltam a ficar disponíveis.
+
 ## Arquivos e rotação
 
 - `backend/logs/application.log`: todos os níveis em JSONL.
@@ -190,21 +194,21 @@ A suíte valida geração e propagação de requestId, sanitização, login vál
 
 ## Roteiro de apresentação
 
-1. Abra a tela principal e explique os cinco níveis.
-2. Execute “Login inválido”.
-3. Abra o painel de logs.
-4. Filtre por `WARN` e localize `LOGIN_FAILED`.
-5. Volte, crie um pedido e observe o feedback com requestId.
-6. No painel, localize o `INFO` `ORDER_CREATED`.
-7. Simule uma requisição lenta.
-8. Filtre por `WARN` e encontre `SLOW_REQUEST_DETECTED` com tempo de resposta.
-9. Simule um erro interno.
-10. Filtre por `ERROR` e abra os detalhes com stack trace em desenvolvimento.
-11. Copie o requestId no painel lateral.
-12. Clique no requestId ou em “Ver linha do tempo”.
-13. Explique como eventos cronológicos, rota, status e contexto ajudam a investigar a causa.
+### Demonstração guiada (recomendada, 5 a 7 minutos)
 
-O botão “Gerar sequência de demonstração” oferece um atalho para gerar DEBUG, INFO, WARN, ERROR e FATAL sob o mesmo requestId.
+1. Abra a tela principal e apresente a aplicação como a origem dos eventos.
+2. Diferencie rapidamente os cinco níveis na faixa `DEBUG`, `INFO`, `WARN`, `ERROR` e `FATAL`.
+3. Abaixo do título principal, clique em **Iniciar demonstração guiada**. O backend cria 11 eventos da narrativa, além do início e do fim do ciclo HTTP, todos sob o mesmo `requestId`.
+4. Mostre o identificador gerado e explique: “este é o fio que costura tudo o que aconteceu durante uma requisição”.
+5. Clique em **Investigar este requestId**. O painel abre com o caso já filtrado, sem copiar ou colar nada.
+6. Diferencie a visão macro (indicadores e gráficos de todo o sistema) da investigação pontual (tabela filtrada).
+7. Na tabela, compare um `INFO`, um `WARN` e um `ERROR`; abra um registro e leia a caixa **O que este registro ensina**.
+8. Clique em **Abrir linha do tempo**. Mostre a ordem numerada, o tempo relativo e a mudança de severidade.
+9. Conclua: logs estruturados permitem detectar, localizar e explicar uma falha com evidências; sem correlação, seriam apenas mensagens soltas.
+
+### Demonstração livre
+
+Os controles do laboratório continuam disponíveis para explorar um cenário de cada vez: login inválido, pedido, lentidão, erro interno, falha externa e evento fatal seguro. Use os filtros por nível e evento quando quiser aprofundar uma dessas situações depois da demonstração guiada.
 
 ## Limitações e melhorias futuras
 

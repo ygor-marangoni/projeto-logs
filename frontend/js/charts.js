@@ -35,10 +35,10 @@ export function renderCharts(stats) {
     options: { ...commonOptions, cutout: '72%', radius: '90%', scales: {}, plugins: { ...commonOptions.plugins, legend: { ...commonOptions.plugins.legend, position: 'right' } } }
   });
 
-  const events = stats.eventsByHour || [];
+  const events = stats.eventsByMinute || [];
   upsert('timeline-chart', {
     type: 'line',
-    data: { labels: events.map((item) => new Date(item.hour).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })), datasets: [{ label: 'Eventos', data: events.map((item) => item.count), borderColor: palette.accent, backgroundColor: 'rgba(168,179,155,.10)', fill: true, tension: .38, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5, pointHoverBackgroundColor: palette.accentStrong }] },
+    data: { labels: events.map((item) => new Date(item.minute).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })), datasets: [{ label: 'Eventos relevantes', data: events.map((item) => item.count), borderColor: palette.accent, backgroundColor: 'rgba(168,179,155,.10)', fill: true, tension: .3, borderWidth: 2.5, pointRadius: 3, pointHoverRadius: 6, pointBackgroundColor: palette.panel, pointBorderColor: palette.accentStrong, pointBorderWidth: 2, pointHoverBackgroundColor: palette.accentStrong }] },
     options: { ...commonOptions, interaction: { intersect: false, mode: 'index' }, plugins: { ...commonOptions.plugins, legend: { display: false } } }
   });
 

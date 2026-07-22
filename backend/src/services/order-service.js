@@ -36,5 +36,7 @@ export function listOrders() {
 }
 
 export function clearOrders() {
+  const removed = orders.length;
   orders.splice(0, orders.length);
+  return removed;
 }

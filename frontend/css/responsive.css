@@ -23,6 +23,8 @@
   .trace-line { margin-inline: 4px; }
   .hero h1 { font-size: 40px; }
   .hero p { font-size: 16px; }
+  .hero-demo-actions { display:grid; grid-template-columns:1fr; }
+  .hero-demo-actions .button { width:100%; }
   .login-panel, .order-panel, .laboratory-panel, .orders-list-panel { padding: 19px; }
   .content-grid, .button-row, .order-form, .event-grid, .form-stack, .orders-list { gap: 14px; }
   .button-row, .order-form, .event-grid { grid-template-columns: 1fr; }

@@ -44,7 +44,7 @@ export async function fatal(req, res) {
 
 export async function demoSequence(req, res) {
   const base = (event, context = {}) => requestLogFields(req, { event, context: { simulated: true, ...context } });
-  req.log.info(base('DEMO_SEQUENCE_STARTED', { steps: 6 }), 'Sequência controlada de demonstração iniciada');
+  req.log.info(base('DEMO_SEQUENCE_STARTED', { steps: 11 }), 'Sequência controlada de demonstração iniciada');
   req.log.debug(base('AUTHENTICATION_STARTED'), 'Credenciais demonstrativas em validação');
   req.log.info(base('LOGIN_SUCCEEDED', { userId: 'user-001' }), 'Login demonstrativo realizado com sucesso');
   const order = createDemoOrder('user-001');
@@ -56,5 +56,5 @@ export async function demoSequence(req, res) {
   req.log.error(base('EXTERNAL_SERVICE_FAILURE', { service: 'payment-gateway-demo' }), 'Falha externa controlada incluída na sequência');
   req.log.fatal(base('FATAL_EVENT_SIMULATED', { serverContinuesRunning: true }), 'Evento fatal seguro incluído na sequência');
   req.log.info(base('DEMO_SEQUENCE_COMPLETED', { orderId: order.id }), 'Sequência controlada de demonstração concluída');
-  return sendSuccess(res, { stepsGenerated: 10, requestId: req.requestId, orderId: order.id });
+  return sendSuccess(res, { stepsGenerated: 11, requestId: req.requestId, orderId: order.id });
 }

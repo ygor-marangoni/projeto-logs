@@ -75,6 +75,20 @@ describe('LogLab Web API', () => {
     expect(filterLogs(logs, { search: 'pedido' })[0].event).toBe('ORDER_CREATED');
   });
 
+  test('oculta ruído técnico na visão principal sem apagar os logs', () => {
+    const logs = [
+      { level: 'debug', event: 'HTTP_REQUEST_STARTED' },
+      { level: 'info', event: 'HTTP_REQUEST_COMPLETED' },
+      { level: 'info', event: 'ORDERS_LISTED' },
+      { level: 'info', event: 'ORDER_CREATED' },
+      { level: 'warn', event: 'LOGIN_FAILED' },
+      { level: 'error', event: 'INTERNAL_ERROR' }
+    ];
+    expect(filterLogs(logs, { importantOnly: 'true' }).map((entry) => entry.event))
+      .toEqual(['ORDER_CREATED', 'LOGIN_FAILED', 'INTERNAL_ERROR']);
+    expect(logs).toHaveLength(6);
+  });
+
   test('pagina e ordena logs', () => {
     const logs = Array.from({ length: 25 }, (_, index) => ({ timestamp: new Date(2026, 0, 1, 0, index).toISOString(), index }));
     const result = paginateLogs(logs, 2, 10, 'asc');
@@ -110,6 +124,15 @@ describe('LogLab Web API', () => {
     expect(response.body.data.some((order) => order.customer === 'Teste')).toBe(true);
   });
 
+  test('limpa todos os pedidos em memória no modo de demonstração', async () => {
+    const clearResponse = await request(app).delete('/api/orders');
+    const listResponse = await request(app).get('/api/orders');
+    expect(clearResponse.status).toBe(200);
+    expect(clearResponse.body.data.cleared).toBe(true);
+    expect(clearResponse.body.data.removed).toBeGreaterThan(0);
+    expect(listResponse.body.data).toEqual([]);
+  });
+
   test('simula requisição lenta entre dois e quatro segundos', async () => {
     const startedAt = Date.now();
     const response = await request(app).post('/api/simulations/slow');
@@ -139,6 +162,7 @@ describe('LogLab Web API', () => {
     const requestId = sequence.headers['x-request-id'];
     const trace = await request(app).get(`/api/logs/${requestId}`);
     expect(sequence.status).toBe(200);
+    expect(sequence.body.data.stepsGenerated).toBe(11);
     expect(trace.status).toBe(200);
     expect(trace.body.data.length).toBeGreaterThanOrEqual(10);
     expect(trace.body.data.every((entry) => entry.requestId === requestId)).toBe(true);
@@ -151,6 +175,15 @@ describe('LogLab Web API', () => {
     expect(response.body.data.total).toBeGreaterThan(0);
     expect(response.body.data.byLevel).toEqual(expect.objectContaining({ debug: expect.any(Number), info: expect.any(Number), warn: expect.any(Number), error: expect.any(Number), fatal: expect.any(Number) }));
     expect(Array.isArray(response.body.data.topRoutes)).toBe(true);
+    expect(response.body.data.eventsByMinute).toHaveLength(10);
+    expect(response.body.data.eventsByMinute.every((item) => item.minute && Number.isInteger(item.count))).toBe(true);
+  });
+
+  test('não polui os logs ao consultar o próprio painel', async () => {
+    const dashboardRequestId = 'dashboard-self-observation-check';
+    await request(app).get('/api/logs/stats').set('x-request-id', dashboardRequestId);
+    await request(app).get('/api/logs').set('x-request-id', dashboardRequestId).query({ page: 1, limit: 5 });
+    expect(readLogs().filter((entry) => entry.requestId === dashboardRequestId)).toHaveLength(0);
   });
 
   test('mantém JSONL geral e arquivo separado de erros', () => {
